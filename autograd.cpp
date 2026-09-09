@@ -18,6 +18,6 @@ void backward(std::shared_ptr<Node> loss) {
     topo_sort(loss, order, visited);
     loss->grad.fill(1);
     for (auto it = order.rbegin(); it != order.rend(); ++it) {
-        (*it)->backward_fn();
+        (*it)->backward_fn((*it)->grad);
     }
 }

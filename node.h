@@ -10,7 +10,7 @@ struct Node {
     Tensor value;
     Tensor grad;
     std::vector<std::shared_ptr<Node>> parents;
-    std::function<void()> backward_fn = [](){};
+    std::function<void(const Tensor&)> backward_fn = [](const Tensor&){};
 };
 
 std::shared_ptr<Node> node_add(std::shared_ptr<Node> x, std::shared_ptr<Node> y);

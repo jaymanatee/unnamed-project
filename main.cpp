@@ -2,43 +2,36 @@
 #include "operations.h"
 #include "node.h"
 #include "autograd.h"
+#include "variable.h"
+#include "module.h"
 
 #include <iostream>
 #include <memory>
 
 int main() {
-    auto x = std::make_shared<Node>();
-    x->value = Tensor({2, 2}); 
-    x->grad = Tensor({2, 2}); x->grad.fill(0.0f);
-    x->value(0, 0) =  45.0f;  x->value(0, 1) = -2.0f;
-    x->value(1, 0) =  3.0f;  x->value(1, 1) =  4.0f;
+    Tensor x_value({2}); 
+    x_value(0) =  4.0f;  x_value(1) = -2.0f;
+    Variable x(x_value);
 
-    auto w = std::make_shared<Node>();
-    w->value = Tensor({2, 2}); 
-    w->grad = Tensor({2, 2}); w->grad.fill(0.0f);
-    w->value(0, 0) =  2.0f;  w->value(0, 1) =  1.0f;
-    w->value(1, 0) =  0.0f;  w->value(1, 1) =  3.0f;
+    Tensor y_value({2, 2});
+    y_value(0, 0) =  2.0f;  y_value(0, 1) =  1.0f;
+    y_value(1, 0) =  0.0f;  y_value(1, 1) =  3.0f;
+    Linear linear(2, 2);
+    linear.W = Variable(y_value);
+    linear.b.value().fill(0);
 
-    tensor_print(x->value);
-    tensor_print(w->value);
+    ReLU relu;
 
-    auto h = node_matmul(x, w); 
-    auto z = node_relu(h); 
+    Variable z = relu(linear(x));
+    z.backward();
 
-    std::cout << "=== [C++] PASO FORWARD ===" << std::endl;
-    std::cout << "Matriz H (Antes de ReLU):" << std::endl;
-    tensor_print(h->value);
-
-    std::cout << "\nMatriz Z (Después de ReLU):" << std::endl;
-    tensor_print(z->value);
-
-    // ---- 3. PASO BACKWARD GLOBAL ----
-    backward(z); 
-
-    std::cout << "\n=== [C++] PASO BACKWARD GLOBAL ===" << std::endl;
-    std::cout << "Gradiente de X (x->grad):" << std::endl;
-    tensor_print(x->grad);
-
-    std::cout << "\nGradiente de W (w->grad):" << std::endl;
-    tensor_print(w->grad);
+    tensor_print(x.value());
+    tensor_print(linear.W.value());
+    tensor_print(linear.b.value());
+    std::cout << "\nz.value():" << std::endl;
+    tensor_print(z.value());
+    std::cout << "\nx.grad():" << std::endl;
+    tensor_print(x.grad());
+    std::cout << "\nw.grad():" << std::endl;
+    tensor_print(linear.W.grad());
 }

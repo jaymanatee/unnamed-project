@@ -8,9 +8,9 @@ std::shared_ptr<Node> node_add(std::shared_ptr<Node> x, std::shared_ptr<Node> y)
     z->grad = Tensor(z->value.shape());
     z->grad.fill(0);
     z->parents = { x, y };
-    z->backward_fn = [x, y, z] () {
-        x->grad += z->grad;
-        y->grad += z->grad;
+    z->backward_fn = [x, y] (const Tensor& grad) {
+        x->grad += grad;
+        y->grad += grad;
     };
     return z;
 }
@@ -21,9 +21,9 @@ std::shared_ptr<Node> node_sub(std::shared_ptr<Node> x, std::shared_ptr<Node> y)
     z->grad = Tensor(z->value.shape());
     z->grad.fill(0);
     z->parents = { x, y };
-    z->backward_fn = [x, y, z] () {
-        x->grad += z->grad;
-        y->grad -= z->grad;
+    z->backward_fn = [x, y] (const Tensor& grad) {
+        x->grad += grad;
+        y->grad -= grad;
     };
     return z;
 }
@@ -34,9 +34,9 @@ std::shared_ptr<Node> node_mul(std::shared_ptr<Node> x, std::shared_ptr<Node> y)
     z->grad = Tensor(z->value.shape());
     z->grad.fill(0);
     z->parents = { x, y };
-    z->backward_fn = [x, y, z] () {
-        x->grad += z->grad * y->value;
-        y->grad += z->grad * x->value;
+    z->backward_fn = [x, y] (const Tensor& grad) {
+        x->grad += grad * y->value;
+        y->grad += grad * x->value;
     };
     return z;
 }
@@ -47,9 +47,9 @@ std::shared_ptr<Node> node_sum(std::shared_ptr<Node> x) {
     z->grad = Tensor(z->value.shape());
     z->grad.fill(0);
     z->parents = { x };
-    z->backward_fn = [x, z] () {
+    z->backward_fn = [x] (const Tensor& grad) {
         for (size_t i = 0; i < x->grad.size(); i++) {
-            x->grad[i] += z->grad.item();
+            x->grad[i] += grad.item();
         }
     };
     return z;
@@ -63,38 +63,38 @@ std::shared_ptr<Node> node_matmul(std::shared_ptr<Node> x, std::shared_ptr<Node>
     z->grad.fill(0);
     z->parents = { x, y };
     if (kind == MatmulKind::VectorVector) {
-        z->backward_fn = [x, y, z] () {
-            x->grad += z->grad.item() * y->value;
-            y->grad += z->grad.item() * x->value;
+        z->backward_fn = [x, y] (const Tensor& grad) {
+            x->grad += grad.item() * y->value;
+            y->grad += grad.item() * x->value;
         };
     }
     if (kind == MatmulKind::MatrixVector) {
-        z->backward_fn = [x, y, z] () {
+        z->backward_fn = [x, y] (const Tensor& grad) {
             for (size_t i = 0; i < x->grad.shape()[0]; i++) {
                 for (size_t j = 0; j < x->grad.shape()[1]; j++) {
-                    x->grad(i, j) += z->grad(i) * y->value(j);
+                    x->grad(i, j) += grad(i) * y->value(j);
                 }
             }
-            y->grad += matmul(z->grad, x->value);
+            y->grad += matmul(grad, x->value);
         };
     }
     if (kind == MatmulKind::VectorMatrix) {
-        z->backward_fn = [x, y, z] () {
-            x->grad += matmul(y->value, z->grad);
+        z->backward_fn = [x, y] (const Tensor& grad) {
+            x->grad += matmul(y->value, grad);
             for (size_t i = 0; i < y->grad.shape()[0]; i++) {
                 for (size_t j = 0; j < y->grad.shape()[1]; j++) {
-                    y->grad(i, j) += z->grad(j) * x->value(i);
+                    y->grad(i, j) += grad(j) * x->value(i);
                 }
             }
         };
     }
     if (kind == MatmulKind::MatrixMatrix) {
-        z->backward_fn = [x, y, z] () {
+        z->backward_fn = [x, y] (const Tensor& grad) {
             for (size_t i = 0; i < x->grad.shape()[0]; i++) {
                 for (size_t j = 0; j < x->grad.shape()[1]; j++) {
                     float value = 0;
                     for (size_t k = 0; k < y->value.shape()[1]; k++) {
-                        value += y->value(j, k) * z->grad(i, k);
+                        value += y->value(j, k) * grad(i, k);
                     }
                     x->grad(i, j) += value;
                 }
@@ -103,7 +103,7 @@ std::shared_ptr<Node> node_matmul(std::shared_ptr<Node> x, std::shared_ptr<Node>
                 for (size_t j = 0; j < y->grad.shape()[0]; j++) {  // m
                     float value = 0;
                     for (size_t k = 0; k < x->value.shape()[0]; k++) { //n
-                        value += z->grad(k, i) * x->value(k, j);
+                        value += grad(k, i) * x->value(k, j);
                     }
                     y->grad(j, i) += value;
                 }
@@ -119,10 +119,10 @@ std::shared_ptr<Node> node_relu(std::shared_ptr<Node> x) {
     z->grad = Tensor(z->value.shape());
     z->grad.fill(0);
     z->parents = { x };
-    z->backward_fn = [x, z] () {
-        for (size_t i = 0; i < z->grad.size(); i++) {
+    z->backward_fn = [x] (const Tensor& grad) {
+        for (size_t i = 0; i < x->grad.size(); i++) {
             if (x->value[i] > 0) {
-                x->grad[i] += z->grad[i];
+                x->grad[i] += grad[i];
             }
         }
     };
