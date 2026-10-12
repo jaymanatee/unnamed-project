@@ -11,7 +11,7 @@
 #include <memory>
 
 
-int main() {
+int main() {  // PARATE A PENSAR EN EL TIEMPO DE VIDA DE CADA NODO (SOBRE TODO ACTIVATIONS INTERMEDIAS) DURANTE EL TRAINING (PINTA MUY BIEN)
 
     // ==========================================
     // MODEL
@@ -23,6 +23,9 @@ int main() {
         Linear(4, 2)
     });
 
+    auto* linear1 = static_cast<Linear*>(net.layers[0].get());
+    tensor_print(linear1->W.value());
+    
     BGD optimizer(net.parameters(), 0.01);
 
 
@@ -48,7 +51,7 @@ int main() {
     // TRAINING LOOP
     // ==========================================
 
-    for (int epoch = 0; epoch <= 400; epoch++) {
+    for (int epoch = 0; epoch <= 200; epoch++) {
 
         // --------------------------------------
         // Create Variables for this iteration
@@ -97,14 +100,11 @@ int main() {
         // Print progress
         // --------------------------------------
 
-        if (epoch % 100 == 0) {
+        std::cout
+            << "epoch " << epoch
+            << " | loss = ";
 
-            std::cout
-                << "epoch " << epoch
-                << " | loss = ";
-
-            tensor_print(loss.value());
-        }
+        tensor_print(loss.value());
     }
 
 
