@@ -13,6 +13,10 @@ struct Tensor {
     std::unique_ptr<float[]> data;
 
     //Constructors & Destructor
+
+    // Default-constructed tensors are empty: size() == 0, no data allocated.
+    // This is different from a rank-0 scalar, which also has an empty shape
+    // but size() == 1. Use empty() or size() to tell them apart, not rank().
     Tensor() = default;
 
     Tensor(std::vector<size_t> shape_) : shape_data(std::move(shape_)) {
@@ -120,6 +124,10 @@ struct Tensor {
     }
 
     //utilities
+
+    // True if the tensor holds no elements (default-constructed or moved-from).
+    bool empty() const { return data_size == 0; }
+
     void swap(Tensor& other) noexcept {
         std::swap(data_size, other.data_size);
         std::swap(shape_data, other.shape_data);

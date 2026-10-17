@@ -22,11 +22,10 @@ int main() {  // PARATE A PENSAR EN EL TIEMPO DE VIDA DE CADA NODO (SOBRE TODO A
         ReLU(),
         Linear(4, 2)
     });
-
-    auto* linear1 = static_cast<Linear*>(net.layers[0].get());
-    tensor_print(linear1->W.value());
     
     BGD optimizer(net.parameters(), 0.01);
+    auto* linear1 = static_cast<Linear*>(net.layers[0].get());
+    tensor_print(linear1->W.value());
 
 
     // ==========================================
@@ -51,7 +50,7 @@ int main() {  // PARATE A PENSAR EN EL TIEMPO DE VIDA DE CADA NODO (SOBRE TODO A
     // TRAINING LOOP
     // ==========================================
 
-    for (int epoch = 0; epoch <= 200; epoch++) {
+    for (int epoch = 0; epoch <= 20; epoch++) {
 
         // --------------------------------------
         // Create Variables for this iteration
@@ -72,7 +71,7 @@ int main() {  // PARATE A PENSAR EN EL TIEMPO DE VIDA DE CADA NODO (SOBRE TODO A
         // Loss
         // --------------------------------------
 
-        Variable loss = SSE()(out, target);
+        Variable loss = MSE()(out, target);
 
 
         // --------------------------------------
@@ -123,6 +122,9 @@ int main() {  // PARATE A PENSAR EN EL TIEMPO DE VIDA DE CADA NODO (SOBRE TODO A
     std::cout << "\n====== TARGET ======\n";
 
     tensor_print(y_data);
+
+
+    tensor_print(linear1->W.value());
 
 
     return 0;

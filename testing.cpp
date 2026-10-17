@@ -11,9 +11,8 @@
 #include <memory>
 
 int main() {
-    Tensor tensor;
-
-    std::cout << tensor.size() << "\n";
+    std::unique_ptr<int> x = std::make_unique<int>(4);
+    std::unique_ptr<int> y =  x;
 
     return 0;
 }

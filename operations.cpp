@@ -8,6 +8,13 @@ Tensor operator*(Tensor a, const Tensor& b) { a *= b; return a; }
 Tensor operator/(Tensor a, const Tensor& b) { a /= b; return a; }
 Tensor operator*(float scalar, Tensor a) { a *= scalar; return a; }
 
+static void require_nonempty(const Tensor& t, const char* who) {
+    if (t.empty()) {
+        std::cerr << "error: " << who << " of empty tensor\n";
+        std::abort();
+    }
+}
+
 bool operator==(const Tensor& a, const Tensor& b) {
     if (!a.same_shape(b)) return false;
     for (size_t i = 0; i < a.size(); i++) {
@@ -152,4 +159,48 @@ void tensor_print(const Tensor& v) {  //works only for matrices
         std::cout << "data address  : " << v.data_address() << "\n";
         std::cout << "data          : " << v.item() << "\n\n";
     }
+}
+
+Tensor logsumexp(const Tensor& a) {
+    require_nonempty(a, "logsumexp");
+    float m = a[0];
+    for (size_t i = 1; i < a.size(); i++) {
+        if (a[i] > m) m = a[i];
+    }
+    float s = 0.0f;
+    for (size_t i = 0; i < a.size(); i++) {
+        s += std::exp(a[i] - m);
+    }
+    Tensor res(std::vector<size_t>{});
+    res[0] = m + std::log(s);
+    return res;
+}
+
+Tensor softmax(const Tensor& a) {
+    if (a.rank() != 1) {
+        std::cerr << "error: softmax expects a rank-1 tensor\n";
+        std::abort();
+    }
+    float lse = logsumexp(a).item();
+    Tensor p(a.shape());
+    for (size_t i = 0; i < a.size(); i++) {
+        p[i] = std::exp(a[i] - lse);
+    }
+    return p;
+}
+
+Tensor softmax_cross_entropy(const Tensor& logits, const Tensor& b) {
+    if (logits.rank() != 1) {
+        std::cerr << "error: softmax_cross_entropy expects a rank-1 tensor\n";
+        std::abort();
+    }
+    if (!logits.same_shape(b)) {
+        std::cerr << "error: softmax_cross_entropy shape mismatch\n";
+        std::abort();
+    }
+    Tensor res = logsumexp(logits);
+    for (size_t i = 0; i < logits.size(); i++) {
+        res[0] -= logits[i] * b[i];
+    }
+    return res;
 }

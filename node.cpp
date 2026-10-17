@@ -128,3 +128,27 @@ std::shared_ptr<Node> node_relu(std::shared_ptr<Node> x) {
     };
     return z;
 }
+
+std::shared_ptr<Node> node_scale(float c, std::shared_ptr<Node> x) {
+    auto z = std::make_shared<Node>();
+    z->value = c * x->value;
+    z->grad = Tensor(z->value.shape());
+    z->grad.fill(0);
+    z->parents = { x };
+    z->backward_fn = [x, c] (const Tensor& grad) {
+        x->grad += c * grad;
+    };
+    return z;
+}
+
+std::shared_ptr<Node> node_softmax_cross_entropy(std::shared_ptr<Node> logits, const Tensor& y) {
+    auto z = std::make_shared<Node>();
+    z->value = softmax_cross_entropy(logits->value, y);
+    z->grad = Tensor(z->value.shape());
+    z->grad.fill(0);
+    z->parents = { logits };
+    z->backward_fn = [logits, y, p] (const Tensor& grad) {
+        logits->grad += grad.item() * (softmax(logits->value) - y);
+    };
+    return z;
+}
