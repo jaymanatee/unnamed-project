@@ -147,7 +147,7 @@ std::shared_ptr<Node> node_softmax_cross_entropy(std::shared_ptr<Node> logits, c
     z->grad = Tensor(z->value.shape());
     z->grad.fill(0);
     z->parents = { logits };
-    z->backward_fn = [logits, y, p] (const Tensor& grad) {
+    z->backward_fn = [logits, y] (const Tensor& grad) {
         logits->grad += grad.item() * (softmax(logits->value) - y);
     };
     return z;

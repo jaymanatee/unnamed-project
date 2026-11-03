@@ -1,6 +1,7 @@
 #include "operations.h"
 
 #include <iostream>
+#include <cmath>
 
 Tensor operator+(Tensor a, const Tensor& b) { a += b; return a; }
 Tensor operator-(Tensor a, const Tensor& b) { a -= b; return a; }
