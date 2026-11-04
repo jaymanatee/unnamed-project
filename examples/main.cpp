@@ -1,11 +1,11 @@
-#include "tensor.h"
-#include "operations.h"
-#include "node.h"
-#include "autograd.h"
-#include "variable.h"
-#include "module.h"
-#include "optimizer.h"
-#include "loss.h"
+#include "tensor/tensor.h"
+#include "tensor/operations.h"
+#include "autograd/node.h"
+#include "autograd/autograd.h"
+#include "autograd/variable.h"
+#include "nn/module.h"
+#include "nn/optimizer.h"
+#include "nn/loss.h"
 
 #include <iostream>
 #include <memory>

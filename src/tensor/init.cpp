@@ -1,5 +1,7 @@
-#include "init.h"
+#include "tensor/init.h"
+
 #include <random>
+
 
 void init_zero(Tensor& t) {
     t.fill(0);

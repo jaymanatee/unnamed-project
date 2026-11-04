@@ -1,10 +1,11 @@
 #pragma once
 
-#include "tensor.h"
+#include "tensor/tensor.h"
 
 #include <functional>
 #include <memory>
 #include <vector>
+
 
 struct Node {
     Tensor value;

@@ -1,8 +1,10 @@
 #pragma once
 
-#include "variable.h"
+#include "autograd/variable.h"
+#include "tensor/operations.h"
 
 #include <vector>
+
 
 struct Optimizer {
     std::vector<Variable> params;

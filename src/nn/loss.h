@@ -1,11 +1,7 @@
 #pragma once
 
-#include "tensor.h"
-#include "variable.h"
+#include "autograd/variable.h"
 
-#include <memory>
-#include <vector>
-#include <iostream>
 
 struct Loss {
     virtual Variable forward(const Variable& pred, const Variable& target) = 0;

@@ -1,8 +1,8 @@
 #pragma once
 
-#include "node.h"
-#include "tensor.h"
-#include "autograd.h"
+#include "autograd/autograd.h"
+#include "autograd/node.h"
+#include "tensor/tensor.h"
 
 #include <memory>
 

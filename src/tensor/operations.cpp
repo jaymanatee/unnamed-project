@@ -1,7 +1,8 @@
-#include "operations.h"
+#include "tensor/operations.h"
 
-#include <iostream>
 #include <cmath>
+#include <iostream>
+
 
 Tensor operator+(Tensor a, const Tensor& b) { a += b; return a; }
 Tensor operator-(Tensor a, const Tensor& b) { a -= b; return a; }
@@ -36,7 +37,7 @@ Tensor sum(const Tensor& x) {
     return res;
 }
 
-MatmulKind get_matmul_kind(const Tensor& a, const Tensor& b) {
+static MatmulKind get_matmul_kind(const Tensor& a, const Tensor& b) {
     if (a.rank() == 1 && a.shape() == b.shape()) {
         return MatmulKind::VectorVector;
     }
@@ -52,7 +53,7 @@ MatmulKind get_matmul_kind(const Tensor& a, const Tensor& b) {
     return MatmulKind::Invalid;
 }
 
-Tensor matmul_vector_vector(const Tensor& a, const Tensor& b) {
+static Tensor matmul_vector_vector(const Tensor& a, const Tensor& b) {
     float res_value = 0;
     for (size_t i = 0; i < a.size(); i++) {
         res_value += a(i) * b(i);
@@ -62,7 +63,7 @@ Tensor matmul_vector_vector(const Tensor& a, const Tensor& b) {
     return res;
 }
 
-Tensor matmul_matrix_vector(const Tensor& a, const Tensor& b) {
+static Tensor matmul_matrix_vector(const Tensor& a, const Tensor& b) {
     Tensor res(std::vector<size_t>{a.shape()[0]});
     for (size_t i = 0; i < a.shape()[0]; i++) {
         float value = 0;
@@ -74,7 +75,7 @@ Tensor matmul_matrix_vector(const Tensor& a, const Tensor& b) {
     return res;
 }
 
-Tensor matmul_vector_matrix(const Tensor& a, const Tensor& b) {
+static Tensor matmul_vector_matrix(const Tensor& a, const Tensor& b) {
     Tensor res({b.shape()[1],});
     for (size_t i = 0; i < b.shape()[1]; i++) {
         float value = 0;
@@ -86,7 +87,7 @@ Tensor matmul_vector_matrix(const Tensor& a, const Tensor& b) {
     return res;
 }
 
-Tensor matmul_matrix_matrix(const Tensor& a, const Tensor& b) {
+static Tensor matmul_matrix_matrix(const Tensor& a, const Tensor& b) {
     Tensor res(std::vector<size_t>{a.shape()[0], b.shape()[1]});
     for (size_t i = 0; i < a.shape()[0]; i++) {
         for (size_t j = 0; j < b.shape()[1]; j++) {
@@ -190,18 +191,18 @@ Tensor softmax(const Tensor& a) {
     return p;
 }
 
-Tensor softmax_cross_entropy(const Tensor& logits, const Tensor& b) {
+Tensor softmax_cross_entropy(const Tensor& logits, const Tensor& y) {
     if (logits.rank() != 1) {
         std::cerr << "error: softmax_cross_entropy expects a rank-1 tensor\n";
         std::abort();
     }
-    if (!logits.same_shape(b)) {
+    if (!logits.same_shape(y)) {
         std::cerr << "error: softmax_cross_entropy shape mismatch\n";
         std::abort();
     }
     Tensor res = logsumexp(logits);
     for (size_t i = 0; i < logits.size(); i++) {
-        res[0] -= logits[i] * b[i];
+        res[0] -= logits[i] * y[i];
     }
     return res;
 }
