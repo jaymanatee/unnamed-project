@@ -8,7 +8,6 @@
 #include <utility>
 #include <vector>
 
-
 struct Tensor {
     size_t data_size = 0;
     std::vector<size_t> shape_data;

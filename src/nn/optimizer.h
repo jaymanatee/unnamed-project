@@ -5,7 +5,6 @@
 
 #include <vector>
 
-
 struct Optimizer {
     std::vector<Variable> params;
     virtual void step() = 0;

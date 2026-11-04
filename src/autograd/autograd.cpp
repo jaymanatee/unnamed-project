@@ -3,7 +3,6 @@
 #include <set>
 #include <vector>
 
-
 static void topo_sort(std::shared_ptr<Node> node, std::vector<std::shared_ptr<Node>>& order, std::set<Node*>& visited) {
     if (visited.count(node.get())) return;
     visited.insert(node.get());

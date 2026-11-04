@@ -6,7 +6,6 @@
 #include <memory>
 #include <vector>
 
-
 struct Node {
     Tensor value;
     Tensor grad;

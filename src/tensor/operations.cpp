@@ -3,7 +3,6 @@
 #include <cmath>
 #include <iostream>
 
-
 Tensor operator+(Tensor a, const Tensor& b) { a += b; return a; }
 Tensor operator-(Tensor a, const Tensor& b) { a -= b; return a; }
 Tensor operator*(Tensor a, const Tensor& b) { a *= b; return a; }

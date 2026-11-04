@@ -10,7 +10,6 @@
 #include <utility>
 #include <vector>
 
-
 struct Module {
     virtual Variable forward(const Variable& input) = 0;
     Variable operator()(const Variable& input) { return forward(input); }

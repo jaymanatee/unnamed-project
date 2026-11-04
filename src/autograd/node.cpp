@@ -2,7 +2,6 @@
 
 #include "tensor/operations.h"
 
-
 std::shared_ptr<Node> node_add(std::shared_ptr<Node> x, std::shared_ptr<Node> y) {
     auto z = std::make_shared<Node>();
     z->value = x->value + y->value;

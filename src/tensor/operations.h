@@ -2,7 +2,6 @@
 
 #include "tensor/tensor.h"
 
-
 Tensor operator+(Tensor a, const Tensor& b);
 Tensor operator-(Tensor a, const Tensor& b);
 Tensor operator*(Tensor a, const Tensor& b);

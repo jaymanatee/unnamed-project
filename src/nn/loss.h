@@ -2,7 +2,6 @@
 
 #include "autograd/variable.h"
 
-
 struct Loss {
     virtual Variable forward(const Variable& pred, const Variable& target) = 0;
     Variable operator()(const Variable& pred, const Variable& target) { return forward(pred, target); }

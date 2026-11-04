@@ -4,5 +4,4 @@
 
 #include <memory>
 
-
 void backward(std::shared_ptr<Node> loss);

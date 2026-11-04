@@ -1,6 +1,5 @@
 #include "autograd/variable.h"
 
-
 Variable operator+(const Variable& a, const Variable& b) {
     return Variable(node_add(a.node_ptr, b.node_ptr));
 }

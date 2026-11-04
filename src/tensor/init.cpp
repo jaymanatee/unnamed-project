@@ -2,7 +2,6 @@
 
 #include <random>
 
-
 void init_zero(Tensor& t) {
     t.fill(0);
 }
