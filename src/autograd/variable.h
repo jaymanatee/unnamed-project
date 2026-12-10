@@ -35,4 +35,4 @@ Variable operator*(float c, const Variable& a);
 Variable sum(const Variable& a);
 Variable matmul(const Variable& a, const Variable& b);
 Variable relu(const Variable& a);
-Variable softmax_cross_entropy(const Variable& a, const Variable& b);
+Variable softmax_cross_entropy(const Variable& a, const Variable& b); //a are logits, b are probs, equivalent to ce(softmax(a), b), only x is tracked
